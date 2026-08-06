@@ -1,0 +1,194 @@
+CREATE DATABASE clinic_db;
+
+USE clinic_db;
+
+CREATE TABLE Employee (
+    employee_id INT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    gender ENUM('Male', 'Female') NOT NULL,
+    phone VARCHAR(20) NOT NULL UNIQUE,
+    email VARCHAR(120) NOT NULL UNIQUE,
+    hire_date DATE NOT NULL,
+    salary DECIMAL(10,2) NOT NULL,
+    employee_type ENUM('Doctor', 'Receptionist') NOT NULL,
+    CONSTRAINT chk_employee_salary CHECK (salary > 0)
+);
+
+CREATE TABLE Doctor (
+    employee_id INT PRIMARY KEY,
+    specialization VARCHAR(80) NOT NULL,
+    license_number VARCHAR(40) NOT NULL UNIQUE,
+    department VARCHAR(80) NOT NULL,
+    consultation_fee DECIMAL(8,2) NOT NULL,
+    CONSTRAINT fk_doctor_employee
+        FOREIGN KEY (employee_id)
+        REFERENCES Employee(employee_id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+    CONSTRAINT chk_consultation_fee CHECK (consultation_fee >= 0)
+);
+
+CREATE TABLE Receptionist (
+    employee_id INT PRIMARY KEY,
+    work_shift ENUM('Morning', 'Evening', 'Rotating') NOT NULL,
+    desk_number VARCHAR(10) NOT NULL,
+    CONSTRAINT fk_receptionist_employee
+        FOREIGN KEY (employee_id)
+        REFERENCES Employee(employee_id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE TABLE Patient (
+    patient_id INT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    national_id VARCHAR(30) NOT NULL UNIQUE,
+    date_of_birth DATE NOT NULL,
+    gender ENUM('Male', 'Female') NOT NULL,
+    phone VARCHAR(20) NOT NULL UNIQUE,
+    email VARCHAR(120) UNIQUE,
+    address VARCHAR(200),
+    blood_type ENUM('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'),
+    emergency_contact VARCHAR(20),
+    registration_date DATE NOT NULL
+);
+
+CREATE TABLE Appointment (
+    appointment_id INT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    doctor_id INT NOT NULL,
+    booked_by_receptionist_id INT,
+    appointment_datetime DATETIME NOT NULL,
+    reason VARCHAR(250) NOT NULL,
+    status ENUM('Scheduled', 'Completed', 'Cancelled', 'No-Show')
+        NOT NULL DEFAULT 'Scheduled',
+    notes VARCHAR(500),
+    CONSTRAINT fk_appointment_patient
+        FOREIGN KEY (patient_id)
+        REFERENCES Patient(patient_id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+    CONSTRAINT fk_appointment_doctor
+        FOREIGN KEY (doctor_id)
+        REFERENCES Doctor(employee_id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+    CONSTRAINT fk_appointment_receptionist
+        FOREIGN KEY (booked_by_receptionist_id)
+        REFERENCES Receptionist(employee_id)
+        ON UPDATE CASCADE
+        ON DELETE SET NULL,
+    CONSTRAINT uq_doctor_appointment_time
+        UNIQUE (doctor_id, appointment_datetime)
+);
+
+CREATE TABLE Treatment (
+    treatment_id INT PRIMARY KEY,
+    appointment_id INT NOT NULL UNIQUE,
+    diagnosis VARCHAR(250) NOT NULL,
+    treatment_description VARCHAR(500) NOT NULL,
+    treatment_date DATE NOT NULL,
+    follow_up_date DATE,
+    CONSTRAINT fk_treatment_appointment
+        FOREIGN KEY (appointment_id)
+        REFERENCES Appointment(appointment_id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+    CONSTRAINT chk_follow_up_date
+        CHECK (follow_up_date IS NULL OR follow_up_date >= treatment_date)
+);
+
+CREATE TABLE Medicine (
+    medicine_id INT PRIMARY KEY,
+    medicine_name VARCHAR(120) NOT NULL UNIQUE,
+    category VARCHAR(80) NOT NULL,
+    unit_price DECIMAL(8,2) NOT NULL,
+    stock_quantity INT NOT NULL DEFAULT 0,
+    expiry_date DATE NOT NULL,
+    CONSTRAINT chk_medicine_price CHECK (unit_price >= 0),
+    CONSTRAINT chk_medicine_stock CHECK (stock_quantity >= 0)
+);
+
+CREATE TABLE Prescription (
+    prescription_id INT PRIMARY KEY,
+    treatment_id INT NOT NULL,
+    prescribed_date DATE NOT NULL,
+    instructions VARCHAR(500),
+    CONSTRAINT fk_prescription_treatment
+        FOREIGN KEY (treatment_id)
+        REFERENCES Treatment(treatment_id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE TABLE Prescription_Item (
+    prescription_id INT NOT NULL,
+    medicine_id INT NOT NULL,
+    dosage VARCHAR(80) NOT NULL,
+    frequency VARCHAR(80) NOT NULL,
+    duration_days INT NOT NULL,
+    quantity INT NOT NULL,
+    PRIMARY KEY (prescription_id, medicine_id),
+    CONSTRAINT fk_item_prescription
+        FOREIGN KEY (prescription_id)
+        REFERENCES Prescription(prescription_id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+    CONSTRAINT fk_item_medicine
+        FOREIGN KEY (medicine_id)
+        REFERENCES Medicine(medicine_id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+    CONSTRAINT chk_duration_days CHECK (duration_days > 0),
+    CONSTRAINT chk_prescription_quantity CHECK (quantity > 0)
+);
+
+CREATE TABLE Invoice (
+    invoice_id INT PRIMARY KEY,
+    appointment_id INT NOT NULL UNIQUE,
+    issue_date DATE NOT NULL,
+    consultation_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
+    treatment_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
+    medicine_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
+    discount_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
+    total_amount DECIMAL(10,2) NOT NULL,
+    paid_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
+    payment_status ENUM('Unpaid', 'Partially Paid', 'Paid')
+        NOT NULL DEFAULT 'Unpaid',
+    CONSTRAINT fk_invoice_appointment
+        FOREIGN KEY (appointment_id)
+        REFERENCES Appointment(appointment_id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+    CONSTRAINT chk_invoice_amounts CHECK (
+        consultation_amount >= 0
+        AND treatment_amount >= 0
+        AND medicine_amount >= 0
+        AND discount_amount >= 0
+        AND total_amount >= 0
+        AND paid_amount >= 0
+    )
+);
+
+CREATE TABLE Payment (
+    payment_id INT PRIMARY KEY,
+    invoice_id INT NOT NULL,
+    payment_date DATETIME NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    payment_method ENUM('Cash', 'Card', 'Bank Transfer', 'Insurance') NOT NULL,
+    reference_number VARCHAR(60) UNIQUE,
+    received_by_receptionist_id INT,
+    CONSTRAINT fk_payment_invoice
+        FOREIGN KEY (invoice_id)
+        REFERENCES Invoice(invoice_id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+    CONSTRAINT fk_payment_receptionist
+        FOREIGN KEY (received_by_receptionist_id)
+        REFERENCES Receptionist(employee_id)
+        ON UPDATE CASCADE
+        ON DELETE SET NULL,
+    CONSTRAINT chk_payment_amount CHECK (amount > 0)
+);
+
+SHOW TABLES;
