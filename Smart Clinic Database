@@ -370,3 +370,72 @@ SELECT
 FROM Patient
 WHERE address = 'Riyadh'
 ORDER BY full_name;
+-- ============================================================
+-- TASK 3 – SQL OPERATIONS
+-- Question: Write JOIN queries.
+-- Student: Faisal Mohammed Shafei
+-- Student ID: S240017407
+-- ============================================================
+
+USE smart_clinic_db;
+
+-- JOIN 1: Appointment details with patient and doctor names.
+SELECT
+    a.appointment_id,
+    a.appointment_datetime,
+    p.full_name AS patient_name,
+    e.full_name AS doctor_name,
+    d.specialization,
+    a.reason,
+    a.status
+FROM Appointment AS a
+INNER JOIN Patient AS p
+    ON a.patient_id = p.patient_id
+INNER JOIN Doctor AS d
+    ON a.doctor_id = d.employee_id
+INNER JOIN Employee AS e
+    ON d.employee_id = e.employee_id
+ORDER BY a.appointment_datetime;
+
+-- JOIN 2: Prescription details with patient and medicine information.
+SELECT
+    pr.prescription_id,
+    pat.full_name AS patient_name,
+    med.medicine_name,
+    pi.dosage,
+    pi.frequency,
+    pi.duration_days,
+    pi.quantity
+FROM Prescription AS pr
+INNER JOIN Treatment AS t
+    ON pr.treatment_id = t.treatment_id
+INNER JOIN Appointment AS a
+    ON t.appointment_id = a.appointment_id
+INNER JOIN Patient AS pat
+    ON a.patient_id = pat.patient_id
+INNER JOIN Prescription_Item AS pi
+    ON pr.prescription_id = pi.prescription_id
+INNER JOIN Medicine AS med
+    ON pi.medicine_id = med.medicine_id
+ORDER BY pr.prescription_id, med.medicine_name;
+
+-- JOIN 3: Invoice information with patient and payment totals.
+SELECT
+    i.invoice_id,
+    p.full_name AS patient_name,
+    i.total_amount,
+    COALESCE(SUM(pay.amount), 0) AS amount_received,
+    i.payment_status
+FROM Invoice AS i
+INNER JOIN Appointment AS a
+    ON i.appointment_id = a.appointment_id
+INNER JOIN Patient AS p
+    ON a.patient_id = p.patient_id
+LEFT JOIN Payment AS pay
+    ON i.invoice_id = pay.invoice_id
+GROUP BY
+    i.invoice_id,
+    p.full_name,
+    i.total_amount,
+    i.payment_status
+ORDER BY i.invoice_id;
