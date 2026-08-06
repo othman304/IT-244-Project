@@ -317,3 +317,56 @@ UNION ALL SELECT 'Prescription', COUNT(*) FROM Prescription
 UNION ALL SELECT 'Prescription_Item', COUNT(*) FROM Prescription_Item
 UNION ALL SELECT 'Invoice', COUNT(*) FROM Invoice
 UNION ALL SELECT 'Payment', COUNT(*) FROM Payment;
+-- ============================================================
+-- TASK 3 – SQL OPERATIONS
+-- Question: Write SELECT statements.
+-- Student: Faisal Mohammed Shafei
+-- Student ID: S240017407
+-- Execute after Files 01 and 02.
+-- ============================================================
+
+USE smart_clinic_db;
+
+-- SELECT 1: Retrieve all scheduled appointments.
+SELECT
+    appointment_id,
+    patient_id,
+    doctor_id,
+    appointment_datetime,
+    reason,
+    status
+FROM Appointment
+WHERE status = 'Scheduled'
+ORDER BY appointment_datetime;
+
+-- SELECT 2: Retrieve medicines with stock below 100 units.
+SELECT
+    medicine_id,
+    medicine_name,
+    category,
+    stock_quantity
+FROM Medicine
+WHERE stock_quantity < 100
+ORDER BY stock_quantity;
+
+-- SELECT 3: Retrieve unpaid or partially paid invoices.
+SELECT
+    invoice_id,
+    appointment_id,
+    total_amount,
+    paid_amount,
+    payment_status
+FROM Invoice
+WHERE payment_status IN ('Unpaid', 'Partially Paid')
+ORDER BY invoice_id;
+
+-- SELECT 4: Retrieve patients registered in Riyadh.
+SELECT
+    patient_id,
+    full_name,
+    phone,
+    blood_type,
+    registration_date
+FROM Patient
+WHERE address = 'Riyadh'
+ORDER BY full_name;
