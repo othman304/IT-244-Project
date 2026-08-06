@@ -192,3 +192,128 @@ CREATE TABLE Payment (
 );
 
 SHOW TABLES;
+
+USE clinic_db;
+
+INSERT INTO Employee
+(employee_id, full_name, gender, phone, email, hire_date, salary, employee_type)
+VALUES
+(101, 'Dr. Ahmed', 'Male', '050155885588', 'ahmed.qahtani@smartclinic.sa', '2022-01-10', 22000.00, 'Doctor'),
+(102, 'Dr. Sara Alharbi', 'Female', '0501448882', 'sara.harbi@smartclinic.sa', '2021-06-15', 23000.00, 'Doctor'),
+(103, 'Dr. Khalid Alotaibi', 'Male', '0501000003', 'khalid.otaibi@smartclinic.sa', '2023-02-01', 21000.00, 'Doctor'),
+(104, 'Dr. Reem Alshammari', 'Female', '0501000004', 'reem.shammari@smartclinic.sa', '2020-11-20', 25000.00, 'Doctor'),
+(105, 'Dr. Omar Alzahrani', 'Male', '0501000005', 'omar.zahrani@smartclinic.sa', '2024-01-05', 20500.00, 'Doctor'),
+(106, 'Noura Almutairi', 'Female', '0501000006', 'noura.mutairi@smartclinic.sa', '2023-03-12', 7500.00, 'Receptionist'),
+(107, 'Abdullah Alshehri', 'Male', '0501000007', 'abdullah.shehri@smartclinic.sa', '2022-09-18', 7800.00, 'Receptionist'),
+(108, 'Huda Alenezi', 'Female', '0501000008', 'huda.enezi@smartclinic.sa', '2024-02-25', 7200.00, 'Receptionist');
+
+INSERT INTO Doctor
+(employee_id, specialization, license_number, department, consultation_fee)
+VALUES
+(101, 'General Medicine', 'LIC-GM-1001', 'General Clinic', 180.00),
+(102, 'Pediatrics', 'LIC-PED-1002', 'Pediatrics', 220.00),
+(103, 'Dermatology', 'LIC-DER-1003', 'Dermatology', 250.00),
+(104, 'Cardiology', 'LIC-CAR-1004', 'Cardiology', 350.00),
+(105, 'Orthopedics', 'LIC-ORT-1005', 'Orthopedics', 300.00);
+
+INSERT INTO Receptionist
+(employee_id, work_shift, desk_number)
+VALUES
+(106, 'Morning', 'D-01'),
+(107, 'Evening', 'D-02'),
+(108, 'Rotating', 'D-03');
+
+INSERT INTO Patient
+(patient_id, full_name, national_id, date_of_birth, gender, phone, email, address, blood_type, emergency_contact, registration_date)
+VALUES
+(201, 'Ali Mohammed Hassan', '1101000001', '1990-05-14', 'Male', '0552000001', 'ali.hassan@email.com', 'Riyadh', 'O+', '0559000001', '2026-07-01'),
+(202, 'Maha Abdullah Salem', '1101000002', '1985-09-22', 'Female', '0552000002', 'maha.salem@email.com', 'Jeddah', 'A+', '0559000002', '2026-07-02'),
+(203, 'Yousef Saad Ahmed', '1101000003', '2016-03-11', 'Male', '0552000003', 'guardian.yousef@email.com', 'Riyadh', 'B+', '0559000003', '2026-07-03'),
+(204, 'Lama Fahad Nasser', '1101000004', '1998-12-30', 'Female', '0552000004', 'lama.nasser@email.com', 'Dammam', 'AB+', '0559000004', '2026-07-04'),
+(205, 'Hassan Ibrahim Ali', '1101000005', '1975-07-19', 'Male', '0552000005', 'hassan.ibrahim@email.com', 'Riyadh', 'A-', '0559000005', '2026-07-05'),
+(206, 'Nawal Saleh Hamad', '1101000006', '1968-01-08', 'Female', '0552000006', 'nawal.hamad@email.com', 'Al Kharj', 'O-', '0559000006', '2026-07-06');
+
+INSERT INTO Appointment
+(appointment_id, patient_id, doctor_id, booked_by_receptionist_id, appointment_datetime, reason, status, notes)
+VALUES
+(301, 201, 101, 106, '2026-07-10 09:00:00', 'Fever and fatigue', 'Completed', 'Patient arrived on time.'),
+(302, 202, 104, 106, '2026-07-10 10:30:00', 'Chest discomfort', 'Completed', 'ECG requested.'),
+(303, 203, 102, 107, '2026-07-11 16:00:00', 'Persistent cough', 'Completed', 'Guardian attended.'),
+(304, 204, 103, 107, '2026-07-12 17:30:00', 'Skin rash', 'Completed', 'Possible allergy.'),
+(305, 205, 105, 108, '2026-07-13 11:00:00', 'Knee pain', 'Completed', 'Pain increases while walking.'),
+(306, 206, 104, 106, '2026-07-14 12:00:00', 'Blood pressure review', 'Completed', 'Previous readings were high.'),
+(307, 201, 101, 108, '2026-07-28 09:30:00', 'Follow-up visit', 'Scheduled', NULL),
+(308, 204, 103, 107, '2026-07-29 18:00:00', 'Dermatology follow-up', 'Scheduled', NULL);
+
+INSERT INTO Treatment
+(treatment_id, appointment_id, diagnosis, treatment_description, treatment_date, follow_up_date)
+VALUES
+(401, 301, 'Viral upper respiratory infection', 'Rest, hydration, and symptomatic medication.', '2026-07-10', '2026-07-17'),
+(402, 302, 'Stable angina under evaluation', 'ECG completed and cardiology monitoring advised.', '2026-07-10', '2026-07-20'),
+(403, 303, 'Acute bronchitis', 'Cough treatment and hydration instructions.', '2026-07-11', '2026-07-18'),
+(404, 304, 'Allergic dermatitis', 'Topical treatment and avoidance of suspected irritants.', '2026-07-12', '2026-07-26'),
+(405, 305, 'Knee osteoarthritis', 'Pain management and physiotherapy recommendation.', '2026-07-13', '2026-08-03'),
+(406, 306, 'Hypertension', 'Continue monitoring and adjust medication as prescribed.', '2026-07-14', '2026-07-28');
+
+INSERT INTO Medicine
+(medicine_id, medicine_name, category, unit_price, stock_quantity, expiry_date)
+VALUES
+(501, 'Paracetamol 500 mg', 'Analgesic', 12.00, 120, '2027-12-31'),
+(502, 'Amoxicillin 500 mg', 'Antibiotic', 28.00, 75, '2027-08-31'),
+(503, 'Hydrocortisone Cream 1%', 'Dermatology', 22.00, 60, '2027-10-31'),
+(504, 'Amlodipine 5 mg', 'Antihypertensive', 35.00, 90, '2028-01-31'),
+(505, 'Ibuprofen 400 mg', 'Anti-inflammatory', 18.00, 110, '2027-11-30'),
+(506, 'Cough Syrup 100 ml', 'Respiratory', 25.00, 80, '2027-09-30');
+
+INSERT INTO Prescription
+(prescription_id, treatment_id, prescribed_date, instructions)
+VALUES
+(601, 401, '2026-07-10', 'Take medicines after meals and drink sufficient water.'),
+(602, 403, '2026-07-11', 'Complete the prescribed course and return if symptoms worsen.'),
+(603, 404, '2026-07-12', 'Apply a thin layer to affected areas only.'),
+(604, 405, '2026-07-13', 'Use after food and avoid exceeding the prescribed dose.'),
+(605, 406, '2026-07-14', 'Take at the same time every day and monitor blood pressure.');
+
+INSERT INTO Prescription_Item
+(prescription_id, medicine_id, dosage, frequency, duration_days, quantity)
+VALUES
+(601, 501, '1 tablet', 'Every 8 hours when needed', 5, 15),
+(601, 506, '10 ml', 'Twice daily', 5, 1),
+(602, 502, '1 capsule', 'Every 8 hours', 7, 21),
+(602, 506, '10 ml', 'Twice daily', 7, 1),
+(603, 503, 'Thin layer', 'Twice daily', 10, 1),
+(604, 505, '1 tablet', 'Twice daily after food', 7, 14),
+(605, 504, '1 tablet', 'Once daily', 30, 30),
+(605, 501, '1 tablet', 'When needed for headache', 5, 10);
+
+INSERT INTO Invoice
+(invoice_id, appointment_id, issue_date, consultation_amount, treatment_amount, medicine_amount, discount_amount, total_amount, paid_amount, payment_status)
+VALUES
+(701, 301, '2026-07-10', 180.00, 40.00, 37.00, 7.00, 250.00, 250.00, 'Paid'),
+(702, 302, '2026-07-10', 350.00, 120.00, 0.00, 20.00, 450.00, 300.00, 'Partially Paid'),
+(703, 303, '2026-07-11', 220.00, 50.00, 53.00, 3.00, 320.00, 320.00, 'Paid'),
+(704, 304, '2026-07-12', 250.00, 45.00, 22.00, 17.00, 300.00, 0.00, 'Unpaid'),
+(705, 305, '2026-07-13', 300.00, 100.00, 36.00, 36.00, 400.00, 400.00, 'Paid'),
+(706, 306, '2026-07-14', 350.00, 75.00, 35.00, 10.00, 450.00, 200.00, 'Partially Paid'),
+(707, 307, '2026-07-28', 180.00, 0.00, 0.00, 0.00, 180.00, 0.00, 'Unpaid');
+
+INSERT INTO Payment
+(payment_id, invoice_id, payment_date, amount, payment_method, reference_number, received_by_receptionist_id)
+VALUES
+(801, 701, '2026-07-10 10:15:00', 250.00, 'Card', 'CARD-701-A', 106),
+(802, 702, '2026-07-10 12:00:00', 300.00, 'Insurance', 'INS-702-A', 106),
+(803, 703, '2026-07-11 17:05:00', 320.00, 'Cash', 'CASH-703-A', 107),
+(804, 705, '2026-07-13 12:20:00', 400.00, 'Bank Transfer', 'BANK-705-A', 108),
+(805, 706, '2026-07-14 13:10:00', 200.00, 'Card', 'CARD-706-A', 106);
+
+SELECT 'Employee' AS table_name, COUNT(*) AS records_count FROM Employee
+UNION ALL SELECT 'Doctor', COUNT(*) FROM Doctor
+UNION ALL SELECT 'Receptionist', COUNT(*) FROM Receptionist
+UNION ALL SELECT 'Patient', COUNT(*) FROM Patient
+UNION ALL SELECT 'Appointment', COUNT(*) FROM Appointment
+UNION ALL SELECT 'Treatment', COUNT(*) FROM Treatment
+UNION ALL SELECT 'Medicine', COUNT(*) FROM Medicine
+UNION ALL SELECT 'Prescription', COUNT(*) FROM Prescription
+UNION ALL SELECT 'Prescription_Item', COUNT(*) FROM Prescription_Item
+UNION ALL SELECT 'Invoice', COUNT(*) FROM Invoice
+UNION ALL SELECT 'Payment', COUNT(*) FROM Payment;
