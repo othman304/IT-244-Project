@@ -439,3 +439,57 @@ GROUP BY
     i.total_amount,
     i.payment_status
 ORDER BY i.invoice_id;
+
+
+-- NESTED QUERY 1:
+-- Patients whose invoice total is greater than the average invoice total.
+SELECT DISTINCT
+    p.patient_id,
+    p.full_name
+FROM Patient AS p
+WHERE p.patient_id IN (
+    SELECT a.patient_id
+    FROM Appointment AS a
+    INNER JOIN Invoice AS i
+        ON a.appointment_id = i.appointment_id
+    WHERE i.total_amount > (
+        SELECT AVG(total_amount)
+        FROM Invoice
+    )
+)
+ORDER BY p.patient_id;
+
+-- NESTED QUERY 2:
+-- Medicines whose price is greater than the average medicine price.
+SELECT
+    medicine_id,
+    medicine_name,
+    unit_price
+FROM Medicine
+WHERE unit_price > (
+    SELECT AVG(unit_price)
+    FROM Medicine
+)
+ORDER BY unit_price DESC;
+
+-- NESTED QUERY 3:
+-- Doctors who handled more appointments than the minimum appointment count.
+SELECT
+    e.full_name AS doctor_name,
+    d.specialization
+FROM Doctor AS d
+INNER JOIN Employee AS e
+    ON d.employee_id = e.employee_id
+WHERE d.employee_id IN (
+    SELECT doctor_id
+    FROM Appointment
+    GROUP BY doctor_id
+    HAVING COUNT(*) > (
+        SELECT MIN(appointment_total)
+        FROM (
+            SELECT COUNT(*) AS appointment_total
+            FROM Appointment
+            GROUP BY doctor_id
+        ) AS appointment_counts
+    )
+);
