@@ -317,15 +317,8 @@ UNION ALL SELECT 'Prescription', COUNT(*) FROM Prescription
 UNION ALL SELECT 'Prescription_Item', COUNT(*) FROM Prescription_Item
 UNION ALL SELECT 'Invoice', COUNT(*) FROM Invoice
 UNION ALL SELECT 'Payment', COUNT(*) FROM Payment;
--- ============================================================
--- TASK 3 – SQL OPERATIONS
--- Question: Write SELECT statements.
--- Student: Faisal Mohammed Shafei
--- Student ID: S240017407
--- Execute after Files 01 and 02.
--- ============================================================
 
-USE smart_clinic_db;
+USE clinic_db;
 
 -- SELECT 1: Retrieve all scheduled appointments.
 SELECT
@@ -370,14 +363,8 @@ SELECT
 FROM Patient
 WHERE address = 'Riyadh'
 ORDER BY full_name;
--- ============================================================
--- TASK 3 – SQL OPERATIONS
--- Question: Write JOIN queries.
--- Student: Faisal Mohammed Shafei
--- Student ID: S240017407
--- ============================================================
 
-USE smart_clinic_db;
+USE clinic_db;
 
 -- JOIN 1: Appointment details with patient and doctor names.
 SELECT
@@ -531,14 +518,7 @@ FROM Patient
 GROUP BY blood_type
 ORDER BY number_of_patients DESC, blood_type;
 
--- ============================================================
--- TASK 3 – SQL OPERATIONS
--- Question: Write UPDATE and DELETE statements.
--- Student: Muath Albadrani
--- Student ID: S240032029
--- ============================================================
-
-USE smart_clinic_db;
+USE clinic_db;
 
 -- UPDATE:
 -- Update the notes for appointment 307.
@@ -594,14 +574,8 @@ INNER JOIN Employee AS e
 SELECT *
 FROM vw_appointment_summary
 ORDER BY appointment_datetime;
--- ============================================================
--- TASK 3 – SQL OPERATIONS
--- Question: Create one TRIGGER.
--- Student: Othman Saad Alharbi
--- Student ID: S240004984
--- ============================================================
 
-USE smart_clinic_db;
+USE clinic_db;
 
 DROP TRIGGER IF EXISTS trg_after_payment_insert;
 
