@@ -493,3 +493,40 @@ WHERE d.employee_id IN (
         ) AS appointment_counts
     )
 );
+
+
+-- GROUP BY 1: Number of appointments handled by each doctor.
+SELECT
+    e.full_name AS doctor_name,
+    d.specialization,
+    COUNT(a.appointment_id) AS total_appointments
+FROM Doctor AS d
+INNER JOIN Employee AS e
+    ON d.employee_id = e.employee_id
+LEFT JOIN Appointment AS a
+    ON d.employee_id = a.doctor_id
+GROUP BY
+    d.employee_id,
+    e.full_name,
+    d.specialization
+ORDER BY total_appointments DESC;
+
+-- GROUP BY 2: Payment summary by payment method.
+SELECT
+    payment_method,
+    COUNT(payment_id) AS number_of_payments,
+    SUM(amount) AS total_received,
+    AVG(amount) AS average_payment,
+    MAX(amount) AS highest_payment,
+    MIN(amount) AS lowest_payment
+FROM Payment
+GROUP BY payment_method
+ORDER BY total_received DESC;
+
+-- GROUP BY 3: Number of patients by blood type.
+SELECT
+    blood_type,
+    COUNT(patient_id) AS number_of_patients
+FROM Patient
+GROUP BY blood_type
+ORDER BY number_of_patients DESC, blood_type;
