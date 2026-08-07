@@ -530,3 +530,67 @@ SELECT
 FROM Patient
 GROUP BY blood_type
 ORDER BY number_of_patients DESC, blood_type;
+
+-- ============================================================
+-- TASK 3 – SQL OPERATIONS
+-- Question: Write UPDATE and DELETE statements.
+-- Student: Muath Albadrani
+-- Student ID: S240032029
+-- ============================================================
+
+USE smart_clinic_db;
+
+-- UPDATE:
+-- Update the notes for appointment 307.
+UPDATE Appointment
+SET notes = 'Patient confirmed the appointment by phone.'
+WHERE appointment_id = 307;
+
+SELECT
+    appointment_id,
+    status,
+    notes
+FROM Appointment
+WHERE appointment_id = 307;
+
+-- DELETE:
+-- Insert a temporary record, then delete it safely.
+INSERT INTO Medicine
+(medicine_id, medicine_name, category, unit_price, stock_quantity, expiry_date)
+VALUES
+(599, 'Temporary Test Medicine', 'Test', 1.00, 1, '2027-01-01');
+
+SELECT *
+FROM Medicine
+WHERE medicine_id = 599;
+
+DELETE FROM Medicine
+WHERE medicine_id = 599;
+
+SELECT *
+FROM Medicine
+WHERE medicine_id = 599;
+ 
+DROP VIEW IF EXISTS vw_appointment_summary;
+
+CREATE VIEW vw_appointment_summary AS
+SELECT
+    a.appointment_id,
+    a.appointment_datetime,
+    p.patient_id,
+    p.full_name AS patient_name,
+    e.full_name AS doctor_name,
+    d.specialization,
+    a.reason,
+    a.status
+FROM Appointment AS a
+INNER JOIN Patient AS p
+    ON a.patient_id = p.patient_id
+INNER JOIN Doctor AS d
+    ON a.doctor_id = d.employee_id
+INNER JOIN Employee AS e
+    ON d.employee_id = e.employee_id;
+
+SELECT *
+FROM vw_appointment_summary
+ORDER BY appointment_datetime;
